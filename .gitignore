@@ -18,3 +18,6 @@ results/comparison/*
 !results/comparison/aggregated_comparison.csv
 !results/comparison/selected_threshold.json
 !results/comparison/comparison_metadata.json
+results/delayed_observations/*
+!results/delayed_observations/aggregated_delayed_results.csv
+!results/delayed_observations/experiment_metadata.json

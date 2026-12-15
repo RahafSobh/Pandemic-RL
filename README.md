@@ -1,6 +1,6 @@
 # Dynamic Lockdown Policy Optimization under Delayed Epidemiological Information Using Q-Learning and SIR
 
-University course project. Phase 1 is a discrete-time SIR simulation with three lockdown actions. Phase 2 wraps that model in a small environment that returns a discrete state and a reward. Phase 3 trains a tabular Q-learning agent on that environment. A staged hyperparameter search selects a development configuration without replacing those defaults. Fixed and threshold baselines are compared with the original and tuned Q-learning policies on the development scenarios. Delayed observations and infection trends are not implemented yet.
+University course project. Phase 1 is a discrete-time SIR simulation with three lockdown actions. Phase 2 wraps that model in a small environment that returns a discrete state and a reward. Phase 3 trains a tabular Q-learning agent on that environment. A staged hyperparameter search selects a development configuration without replacing those defaults. Fixed and threshold baselines are compared with the original and tuned Q-learning policies on the development scenarios. A preliminary experiment trains Q-learning under reporting delays, with and without an infection trend. Held-out evaluation is not implemented yet.
 
 The simulation uses a population of 10,000 and a hospital with 50 beds. Hospital demand is 5% of the active infected compartment.
 
@@ -45,6 +45,9 @@ Pandemic-RL/
 ├── policies.py             # fixed, threshold, and greedy Q-learning policies
 ├── comparison_config.py    # comparison scenarios, seeds, and thresholds
 ├── compare_policies.py
+├── delayed_config.py       # reporting delay and trend settings
+├── delayed_environment.py  # delayed observations over the existing SIR update
+├── delayed_experiments.py
 ├── tests/test_sir_model.py
 ├── tests/test_environment.py
 ├── tests/test_q_learning.py
@@ -52,6 +55,7 @@ Pandemic-RL/
 ├── tests/test_hyperparameter_tuning.py
 ├── tests/test_policies.py
 ├── tests/test_policy_comparison.py
+├── tests/test_delayed_observations.py
 ├── results/               # generated CSV and PNG files
 ├── requirements.txt
 └── README.md
@@ -171,6 +175,16 @@ The repository keeps the small research record: `results/tuning/aggregated_resul
 
 Tables and charts go to `results/comparison/` and do not replace earlier results. The repository keeps `aggregated_comparison.csv`, `selected_threshold.json`, and `comparison_metadata.json`. Per-run logs, saved Q-tables, and charts stay local.
 
+## Delayed observations
+
+`python delayed_experiments.py --smoke` checks the pipeline. `python delayed_experiments.py` runs the preliminary development comparison. Reporting delays are 0, 1, 3, 5, and 7 days. On day `t` the decision may use observations only through day `t - delay`; earlier decisions use the day-zero observation. The SIR update is unchanged. Rewards and evaluation metrics use the true post-action state. Training assumes the reward is available immediately.
+
+The ordinary delayed state is `(infected_bin, susceptible_bin)`. With the trend enabled, the state adds a bin for whether the delayed infection fraction decreased, stayed within 0.5 percentage points, or increased over a three-day lookback. If the lookback reaches past day zero, day zero is used. If the delay leaves only day zero, the change is zero and the trend is stable. The default boundaries give 30 states, or 90 when the trend bin is included.
+
+Q-learning is trained separately for each delay, each trend setting, each development scenario, and each tuning seed, using the selected hyperparameters. The selected threshold rule is evaluated once per scenario at the same delays and sees only the delayed infection fraction. Fixed rules ignore the observation. This is not a test of a policy trained without delay and then faced with an unexpected delay. Held-out scenarios are not used.
+
+Results go to `results/delayed_observations/` and do not replace earlier files. The repository keeps `aggregated_delayed_results.csv` and `experiment_metadata.json`.
+
 ## Scientific limitations
 
 - The SIR simulator is deterministic for a given initial state and sequence of actions.
@@ -179,4 +193,5 @@ Tables and charts go to `results/comparison/` and do not replace earlier results
 - Remaining episode time is not currently part of the state.
 - The reward penalizes overflow magnitude and economic cost. The number of overflow days is a separate evaluation metric.
 - A successful training run does not prove that the learned policy is optimal.
-- Delayed observations and infection trends will be studied in a later phase.
+- A delayed report is not the same as delaying the reward. This project still treats the reward as immediate.
+- Adding an infection trend does not by itself imply a better policy.

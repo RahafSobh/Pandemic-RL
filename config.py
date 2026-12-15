@@ -8,6 +8,7 @@ are not empirically validated epidemiological or economic estimates, and they
 must not be read as policy advice.
 """
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -50,19 +51,34 @@ def _format_action_ids(actions: tuple[LockdownAction, ...]) -> str:
     return ", ".join(f"{item.action_id} ({item.name})" for item in actions)
 
 
+def _require_finite_number(name: str, value: object) -> float:
+    """Reject booleans, non-numbers, NaN, and infinities."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{name} must be a finite number, got {value!r}.")
+    if not math.isfinite(value):
+        raise ValueError(f"{name} must be a finite number, got {value!r}.")
+    return float(value)
+
+
 def _require_positive_int(name: str, value: object) -> None:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer, got {value!r}.")
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{name} must be a finite positive integer, got {value!r}.")
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} must be a finite positive integer, got {value!r}.")
 
 
 def _require_non_negative_number(name: str, value: object) -> None:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
-        raise ValueError(f"{name} must be a number greater than or equal to 0, got {value!r}.")
+    number = _require_finite_number(name, value)
+    if number < 0:
+        raise ValueError(
+            f"{name} must be a finite number greater than or equal to 0, got {value!r}."
+        )
 
 
 def _require_unit_interval(name: str, value: object) -> None:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1:
-        raise ValueError(f"{name} must be a number from 0 to 1, got {value!r}.")
+    number = _require_finite_number(name, value)
+    if not 0 <= number <= 1:
+        raise ValueError(f"{name} must be a finite number from 0 to 1, got {value!r}.")
 
 
 def _validate_actions(actions: tuple[LockdownAction, ...]) -> None:
@@ -102,7 +118,8 @@ class SimulationConfig:
         hospital_capacity: Number of hospital beds. Confirmed project requirement.
         hospitalization_rate: Share of active infections that need a bed.
             Confirmed project requirement (5%).
-        gamma: Synthetic daily recovery fraction. Provisional, not an empirical estimate.
+        gamma: Synthetic daily recovery fraction in the closed interval from 0 to 1.
+            Provisional, not an empirical estimate.
         duration_days: Number of days to simulate after day zero. Provisional.
         actions: Allowed lockdown actions. Betas and costs are provisional.
     """
@@ -128,7 +145,7 @@ class SimulationConfig:
 
         _require_non_negative_number("hospital_capacity", self.hospital_capacity)
         _require_unit_interval("hospitalization_rate", self.hospitalization_rate)
-        _require_non_negative_number("gamma", self.gamma)
+        _require_unit_interval("gamma", self.gamma)
         _require_positive_int("duration_days", self.duration_days)
         _validate_actions(self.actions)
 

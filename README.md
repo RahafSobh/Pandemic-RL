@@ -1,6 +1,6 @@
 # Dynamic Lockdown Policy Optimization under Delayed Epidemiological Information Using Q-Learning and SIR
 
-University course project. Phase 1 is a discrete-time SIR simulation with three lockdown actions. Phase 2 wraps that model in a small environment that returns a discrete state and a reward. Q-learning training, delayed observations, infection trends, baseline policies, and comparison experiments are not implemented yet.
+University course project. Phase 1 is a discrete-time SIR simulation with three lockdown actions. Phase 2 wraps that model in a small environment that returns a discrete state and a reward. Phase 3 trains a tabular Q-learning agent on that environment. Delayed observations, infection trends, baseline policies, and comparison experiments are not implemented yet.
 
 The simulation uses a population of 10,000 and a hospital with 50 beds. Hospital demand is 5% of the active infected compartment.
 
@@ -36,8 +36,14 @@ Pandemic-RL/
 ├── rl_config.py           # reward weights and state bins
 ├── environment.py         # discrete-state epidemic environment
 ├── demo_environment.py    # short environment demonstration
+├── training_config.py     # provisional Q-learning hyperparameters
+├── q_learning.py          # tabular Q-learning agent
+├── train.py               # training loop and saved outputs
+├── evaluate_agent.py      # greedy evaluation of a trained agent
 ├── tests/test_sir_model.py
 ├── tests/test_environment.py
+├── tests/test_q_learning.py
+├── tests/test_training.py
 ├── results/               # generated CSV and PNG files
 ├── requirements.txt
 └── README.md
@@ -58,7 +64,15 @@ python -m pip install -r requirements.txt
 ```powershell
 python main.py
 python demo_environment.py
+python train.py
+python evaluate_agent.py
 python -m pytest
+
+A short training check can override the episode count:
+
+```powershell
+python train.py --episodes 10 --seed 42
+```
 ```
 
 `python main.py` simulates 180 days with no lockdown. It writes:
@@ -114,3 +128,31 @@ reward = -(1.0 * hospital_overflow + 1.0 * daily_economic_cost)
 ```
 
 Both weights are configurable in `RLConfig`. An episode lasts `duration_days` steps and then `step` refuses further actions until `reset`. `python demo_environment.py` walks through all three lockdown actions and then checks that a default episode ends at step 180.
+
+## Tabular Q-learning
+
+`QLearningAgent` stores one Q-value for each visited tuple state and action id. Action ids do not need to be consecutive. The default hyperparameters in `TrainingConfig` are provisional:
+
+| Setting | Value |
+| --- | --- |
+| Episodes | 3000 |
+| Learning rate | 0.10 |
+| Discount factor | 0.99 |
+| Initial epsilon | 1.0 |
+| Minimum epsilon | 0.05 |
+| Epsilon decay per episode | 0.998 |
+| Random seed | 42 |
+
+The discount factor is the reinforcement-learning discount. It is separate from the epidemiological recovery fraction gamma. During training the agent chooses actions with epsilon-greedy exploration and breaks Q-value ties at random. Evaluation uses a deterministic greedy choice and does not change the Q-table. On a terminal day the update uses the reward only; it does not bootstrap from the next state.
+
+`python train.py` writes `results/training_history.csv`, `results/q_table.json`, `results/training_metadata.json`, and the training charts. `python evaluate_agent.py` reloads that table, runs one greedy episode, and writes the daily trajectory plus hospital-demand and action charts.
+
+## Scientific limitations
+
+- The SIR simulator is deterministic for a given initial state and sequence of actions.
+- Training on the default scenario does not demonstrate generalization to other epidemic scenarios.
+- State discretization loses information.
+- Remaining episode time is not currently part of the state.
+- The reward penalizes overflow magnitude and economic cost. The number of overflow days is a separate evaluation metric.
+- A successful training run does not prove that the learned policy is optimal.
+- Delayed observations and infection trends will be studied in a later phase.

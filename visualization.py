@@ -1,4 +1,4 @@
-"""Save line charts for an SIR trajectory."""
+"""Save charts for SIR trajectories and Q-learning runs."""
 
 from pathlib import Path
 
@@ -75,6 +75,111 @@ def plot_hospital_demand(
     axis.set_ylabel("Beds demanded")
     axis.legend()
     axis.grid(True, alpha=0.3)
+    figure.tight_layout()
+    figure.savefig(destination, dpi=150)
+    plt.close(figure)
+    return destination
+
+
+MOVING_AVERAGE_WINDOW = 100
+
+
+def plot_training_history(
+    frame: pd.DataFrame,
+    output_dir: Path | str | None = None,
+) -> dict[str, Path]:
+    """Save the four training charts and return their paths.
+
+    The reward chart includes a trailing 100-episode moving average. Early
+    episodes use however many rewards are available. The curves are descriptive:
+    nothing in this function expects reward to rise on every episode.
+    """
+    destination = Path(output_dir) if output_dir is not None else RESULTS_DIR
+    destination.mkdir(parents=True, exist_ok=True)
+    averaged = frame["total_reward"].rolling(MOVING_AVERAGE_WINDOW, min_periods=1).mean()
+    return {
+        "reward_plot": _save_training_line(
+            frame["episode"],
+            frame["total_reward"],
+            destination / "training_reward.png",
+            "Episode reward",
+            "Episode",
+            "Total undiscounted reward",
+            averaged,
+        ),
+        "overflow_plot": _save_training_line(
+            frame["episode"],
+            frame["days_exceeding_capacity"],
+            destination / "training_overflow_days.png",
+            "Hospital overflow days during training",
+            "Episode",
+            "Days above capacity",
+        ),
+        "cost_plot": _save_training_line(
+            frame["episode"],
+            frame["total_economic_cost"],
+            destination / "training_economic_cost.png",
+            "Economic cost during training",
+            "Episode",
+            "Total daily economic cost",
+        ),
+        "epsilon_plot": _save_training_line(
+            frame["episode"],
+            frame["epsilon"],
+            destination / "training_epsilon.png",
+            "Epsilon decay",
+            "Episode",
+            "Epsilon used during the episode",
+        ),
+    }
+
+
+def plot_lockdown_actions(
+    frame: pd.DataFrame,
+    output_path: Path | str | None = None,
+) -> Path:
+    """Save the discrete lockdown action selected on each evaluation day."""
+    destination = Path(output_path) if output_path is not None else RESULTS_DIR / "evaluation_actions.png"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+
+    figure, axis = plt.subplots(figsize=(10, 6))
+    axis.step(frame["day"], frame["action"], where="mid", color="#1f77b4", label="Selected action")
+    axis.set_title("Lockdown action over time")
+    axis.set_xlabel("Day")
+    axis.set_ylabel("Action id")
+    axis.grid(True, alpha=0.3)
+    known_actions = sorted(int(action) for action in frame["action"].drop_duplicates())
+    axis.set_yticks(known_actions)
+    axis.legend()
+    figure.tight_layout()
+    figure.savefig(destination, dpi=150)
+    plt.close(figure)
+    return destination
+
+
+def _save_training_line(
+    episodes: pd.Series,
+    values: pd.Series,
+    destination: Path,
+    title: str,
+    xlabel: str,
+    ylabel: str,
+    moving_average: pd.Series | None = None,
+) -> Path:
+    figure, axis = plt.subplots(figsize=(10, 6))
+    axis.plot(episodes, values, color="#1f77b4", alpha=0.45, label=ylabel)
+    if moving_average is not None:
+        axis.plot(
+            episodes,
+            moving_average,
+            color="#d62728",
+            label=f"{MOVING_AVERAGE_WINDOW}-episode moving average",
+        )
+    axis.set_title(title)
+    axis.set_xlabel(xlabel)
+    axis.set_ylabel(ylabel)
+    axis.grid(True, alpha=0.3)
+    axis.legend()
     figure.tight_layout()
     figure.savefig(destination, dpi=150)
     plt.close(figure)

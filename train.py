@@ -32,15 +32,22 @@ HISTORY_COLUMNS = [
 ]
 
 
-def train_agent(environment: EpidemicEnvironment, agent: QLearningAgent) -> pd.DataFrame:
+def train_agent(
+    environment: EpidemicEnvironment,
+    agent: QLearningAgent,
+    progress: bool = True,
+) -> pd.DataFrame:
     """Run every configured episode and return one summary row per episode.
 
     The environment is reset at the start of each episode. Actions come from
     epsilon-greedy selection on the agent-facing state. Epsilon decays once
     after the episode terminates. The recorded epsilon is the value used
-    during that episode, before the decay.
+    during that episode, before the decay. Visited states are counted for this
+    training run only.
     """
     rows: list[dict[str, float | int]] = []
+    agent.visited_states.clear()
+    agent.visited_state_actions.clear()
     episodes = agent.config.episodes
     for episode in range(1, episodes + 1):
         epsilon_used = agent.epsilon
@@ -54,6 +61,8 @@ def train_agent(environment: EpidemicEnvironment, agent: QLearningAgent) -> pd.D
         done = False
         while not done:
             action = agent.select_action(state)
+            agent.visited_states.add(state)
+            agent.visited_state_actions.add((state, action))
             next_state, reward, done, info = environment.step(action)
             agent.update(state, action, float(reward), next_state, done)
             total_reward += float(reward)
@@ -82,7 +91,7 @@ def train_agent(environment: EpidemicEnvironment, agent: QLearningAgent) -> pd.D
                 "epsilon": epsilon_used,
             }
         )
-        if episode % 250 == 0 or episode == episodes:
+        if progress and (episode % 250 == 0 or episode == episodes):
             print(
                 f"Episode {episode}/{episodes} | "
                 f"reward={total_reward:.2f} | "

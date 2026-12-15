@@ -36,8 +36,11 @@ def evaluate_policy(
     peak_active_infections = 0.0
     peak_hospital_demand = 0.0
     total_hospital_overflow = 0.0
+    unseen_state_encounters = 0
     done = False
     while not done:
+        if state not in agent.visited_states:
+            unseen_state_encounters += 1
         action = agent.select_greedy_action(state)
         next_state, reward, done, info = environment.step(action)
         overflow = float(info["hospital_overflow"])
@@ -57,6 +60,8 @@ def evaluate_policy(
             {
                 "day": info["day"],
                 "discrete_state": json.dumps(list(state)),
+                "state_before": json.dumps(list(state)),
+                "state_after": json.dumps(list(next_state)),
                 "action": action,
                 "lockdown_action": info["lockdown_action"],
                 "susceptible": info["susceptible"],
@@ -76,6 +81,7 @@ def evaluate_policy(
         "total_hospital_overflow": total_hospital_overflow,
         "total_economic_cost": total_economic_cost,
         "total_reward": total_reward,
+        "unseen_state_encounters": unseen_state_encounters,
     }
     return pd.DataFrame(rows), summary
 
@@ -90,7 +96,42 @@ def load_trained_agent(
     environment = EpidemicEnvironment(simulation, rl_config)
     agent = QLearningAgent(environment.available_actions, training)
     agent.load(q_table_path)
+    validate_q_table_for_environment(agent, environment)
     return environment, agent
+
+
+def validate_q_table_for_environment(
+    agent: QLearningAgent,
+    environment: EpidemicEnvironment,
+) -> None:
+    """Reject a Q-table whose states do not match this environment's bins.
+
+    The current environment state is ``(infected_bin, susceptible_bin)``.
+    Every saved state must have that length. Each bin must lie inside the
+    range created by the environment's state boundaries.
+
+    Raises:
+        ValueError: If a saved state has a different dimension or an impossible bin.
+    """
+    dimension = len(environment.current_state())
+    infection_bins = environment.rl_config.infection_bin_count
+    susceptible_bins = environment.rl_config.susceptible_bin_count
+    for state in agent.q_table:
+        if len(state) != dimension:
+            raise ValueError(
+                f"Saved state {list(state)} has dimension {len(state)}; "
+                f"this environment uses dimension {dimension}."
+            )
+        if not 0 <= state[0] < infection_bins:
+            raise ValueError(
+                f"Infected bin {state[0]} is outside the configured boundaries "
+                f"(0 through {infection_bins - 1})."
+            )
+        if dimension >= 2 and not 0 <= state[1] < susceptible_bins:
+            raise ValueError(
+                f"Susceptible bin {state[1]} is outside the configured boundaries "
+                f"(0 through {susceptible_bins - 1})."
+            )
 
 
 def save_evaluation_outputs(

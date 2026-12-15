@@ -49,6 +49,8 @@ class QLearningAgent:
         self.config = config
         self.actions = _validate_actions(actions)
         self.q_table: dict[State, dict[int, float]] = {}
+        self.visited_states: set[State] = set()
+        self.visited_state_actions: set[tuple[State, int]] = set()
         self.rng = random.Random(self.config.seed)
         self.epsilon = float(self.config.initial_epsilon)
 

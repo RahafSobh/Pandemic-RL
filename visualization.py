@@ -184,3 +184,49 @@ def _save_training_line(
     figure.savefig(destination, dpi=150)
     plt.close(figure)
     return destination
+
+
+def plot_factor_comparison(
+    levels: list[float] | list[int],
+    means: list[float],
+    stds: list[float],
+    output_path: Path | str,
+    xlabel: str,
+    title: str,
+) -> Path:
+    """Save a one-factor comparison with error bars for seed-to-seed spread."""
+    destination = Path(output_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    figure, axis = plt.subplots(figsize=(10, 6))
+    axis.errorbar(levels, means, yerr=stds, marker="o", color="#1f77b4", capsize=4)
+    axis.set_title(title)
+    axis.set_xlabel(xlabel)
+    axis.set_ylabel("Mean greedy reward")
+    axis.grid(True, alpha=0.3)
+    figure.tight_layout()
+    figure.savefig(destination, dpi=150)
+    plt.close(figure)
+    return destination
+
+
+def plot_metric_scatter(
+    x_values: list[float],
+    y_values: list[float],
+    output_path: Path | str,
+    xlabel: str,
+    ylabel: str,
+    title: str,
+) -> Path:
+    """Save one point per configuration for a pair of mean evaluation metrics."""
+    destination = Path(output_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    figure, axis = plt.subplots(figsize=(10, 6))
+    axis.scatter(x_values, y_values, color="#d62728")
+    axis.set_title(title)
+    axis.set_xlabel(xlabel)
+    axis.set_ylabel(ylabel)
+    axis.grid(True, alpha=0.3)
+    figure.tight_layout()
+    figure.savefig(destination, dpi=150)
+    plt.close(figure)
+    return destination

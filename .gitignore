@@ -9,3 +9,4 @@ env/
 results/*.csv
 results/*.png
 results/*.json
+results/tuning/

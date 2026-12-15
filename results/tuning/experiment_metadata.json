@@ -1,0 +1,120 @@
+{
+  "mode": "full",
+  "search_procedure": "Stage 1 is a one-factor-at-a-time search around the reference configuration (learning rate 0.10, discount factor 0.99, epsilon decay 0.998, 3000 episodes). Stage 2 evaluates a few combinations of the stronger factor levels. The search does not cover the full Cartesian product and does not guarantee a globally optimal configuration.",
+  "selection_criterion": "Configurations are ranked by the mean undiscounted greedy reward across every development scenario and every training seed. No seed is dropped. Hospital overflow days and economic cost are reported separately and are not the selection score.",
+  "deterministic_evaluation": "Repeating a deterministic greedy evaluation with the same trained policy and the same initial conditions does not produce independent evidence.",
+  "development_scenarios": [
+    {
+      "name": "default",
+      "initial_infected": 10.0,
+      "betas": [
+        0.3,
+        0.18,
+        0.08
+      ],
+      "daily_economic_costs": [
+        0.0,
+        1.0,
+        3.0
+      ],
+      "used_for_selection": true
+    },
+    {
+      "name": "more_initial_infections",
+      "initial_infected": 40.0,
+      "betas": [
+        0.3,
+        0.18,
+        0.08
+      ],
+      "daily_economic_costs": [
+        0.0,
+        1.0,
+        3.0
+      ],
+      "used_for_selection": true
+    },
+    {
+      "name": "faster_transmission",
+      "initial_infected": 10.0,
+      "betas": [
+        0.36,
+        0.22,
+        0.1
+      ],
+      "daily_economic_costs": [
+        0.0,
+        1.0,
+        3.0
+      ],
+      "used_for_selection": true
+    }
+  ],
+  "held_out_scenarios_not_used": [
+    {
+      "name": "heldout_many_initial_infections",
+      "initial_infected": 100.0,
+      "betas": [
+        0.3,
+        0.18,
+        0.08
+      ],
+      "daily_economic_costs": [
+        0.0,
+        1.0,
+        3.0
+      ],
+      "used_for_selection": false
+    },
+    {
+      "name": "heldout_slower_transmission",
+      "initial_infected": 10.0,
+      "betas": [
+        0.24,
+        0.14,
+        0.06
+      ],
+      "daily_economic_costs": [
+        0.0,
+        1.0,
+        3.0
+      ],
+      "used_for_selection": false
+    }
+  ],
+  "seeds": [
+    42,
+    123,
+    456,
+    789,
+    2026
+  ],
+  "reward_weights": {
+    "hospital_overflow_penalty_weight": 1.0,
+    "economic_cost_penalty_weight": 1.0
+  },
+  "state_boundaries": {
+    "infection_boundaries": [
+      0.01,
+      0.05,
+      0.1,
+      0.15,
+      0.25
+    ],
+    "susceptible_boundaries": [
+      0.2,
+      0.4,
+      0.6,
+      0.8
+    ]
+  },
+  "fixed_during_tuning": [
+    "population",
+    "gamma",
+    "hospital_capacity",
+    "hospitalization_rate",
+    "reward_weights",
+    "state_boundaries",
+    "action_costs"
+  ]
+}

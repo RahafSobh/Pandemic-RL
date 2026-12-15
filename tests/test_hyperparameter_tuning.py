@@ -164,6 +164,22 @@ def test_tuning_outputs_do_not_replace_phase3_results(tmp_path) -> None:
     assert set(DEVELOPMENT_SCENARIOS).isdisjoint(held_out_names)
 
 
+def test_recorded_tuning_artifacts_match_the_aggregated_ranking() -> None:
+    root = RESULTS_DIR / "tuning"
+    aggregated = pd.read_csv(root / "aggregated_results.csv")
+    saved_ranking = pd.read_csv(root / "hyperparameter_ranking.csv")
+    ranking = rank_configurations(aggregated)
+    selected = json.loads((root / "selected_configuration.json").read_text(encoding="utf-8"))
+    assert list(saved_ranking["config_id"]) == list(ranking["config_id"])
+    assert selected["config_id"] == ranking.iloc[0]["config_id"]
+    assert selected["mean_reward"] == pytest.approx(ranking.iloc[0]["mean_reward"])
+    assert selected["does_not_replace_project_defaults"] is True
+    assert selected["hyperparameters"]["episodes"] == 1500
+    assert selected["hyperparameters"]["learning_rate"] == pytest.approx(0.05)
+    assert selected["hyperparameters"]["discount_factor"] == pytest.approx(0.90)
+    assert selected["hyperparameters"]["epsilon_decay"] == pytest.approx(0.998)
+
+
 def test_previous_project_defaults_remain_in_place() -> None:
     assert DEFAULT_CONFIG.population == 10_000
     assert DEFAULT_CONFIG.initial_infected == pytest.approx(10.0)

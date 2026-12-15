@@ -1,0 +1,28 @@
+{
+  "does_not_replace_project_defaults": true,
+  "selection_criterion": "Configurations are ranked by the mean undiscounted greedy reward across every development scenario and every training seed. No seed is dropped. Hospital overflow days and economic cost are reported separately and are not the selection score.",
+  "config_id": "lr=0.05|discount=0.90|decay=0.998|episodes=1500",
+  "hyperparameters": {
+    "episodes": 1500,
+    "learning_rate": 0.05,
+    "discount_factor": 0.9,
+    "initial_epsilon": 1.0,
+    "minimum_epsilon": 0.05,
+    "epsilon_decay": 0.998
+  },
+  "mean_reward": -96.74364526320498,
+  "std_reward_across_seeds": 4.310134159363284,
+  "std_reward_across_scenarios": 38.45327636355347,
+  "min_reward": -146.89882850859732,
+  "max_reward": -73.15620080041279,
+  "mean_days_exceeding_capacity": 7.933333333333334,
+  "mean_total_hospital_overflow": 6.143645263204992,
+  "mean_total_economic_cost": 90.6,
+  "project_default_hyperparameters": {
+    "episodes": 3000,
+    "learning_rate": 0.1,
+    "discount_factor": 0.99,
+    "epsilon_decay": 0.998,
+    "seed": 42
+  }
+}

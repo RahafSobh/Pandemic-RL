@@ -1,6 +1,6 @@
 # Dynamic Lockdown Policy Optimization under Delayed Epidemiological Information Using Q-Learning and SIR
 
-University course project. Phase 1 is a discrete-time SIR simulation with three lockdown actions. Phase 2 wraps that model in a small environment that returns a discrete state and a reward. Phase 3 trains a tabular Q-learning agent on that environment. The `rahaf/hyperparameter-tuning` branch adds a staged hyperparameter search. Delayed observations, infection trends, baseline policies, and comparison experiments are not implemented yet.
+University course project. Phase 1 is a discrete-time SIR simulation with three lockdown actions. Phase 2 wraps that model in a small environment that returns a discrete state and a reward. Phase 3 trains a tabular Q-learning agent on that environment. A staged hyperparameter search selects a development configuration without replacing those defaults. Delayed observations, infection trends, baseline policies, and comparison experiments are not implemented yet.
 
 The simulation uses a population of 10,000 and a hospital with 50 beds. Hospital demand is 5% of the active infected compartment.
 
@@ -157,6 +157,8 @@ The discount factor is the reinforcement-learning discount. It is separate from 
 The search is one-factor-at-a-time around learning rate 0.10, discount factor 0.99, epsilon decay 0.998, and 3000 episodes, followed by a few combinations of the stronger levels. It is not a full grid and does not guarantee a globally optimal configuration. Every compared configuration uses the same seeds, 42, 123, 456, 789, and 2026. Development scenarios, chosen before the runs, are the default outbreak, 40 initial infections, and faster transmission rates. Held-out scenarios with 100 initial infections and slower transmission are stored for a later evaluation and are not used for selection.
 
 The selection score is the mean undiscounted greedy reward across those scenarios and seeds. No seed is discarded. Overflow days and economic cost are reported separately. Standard deviations across seeds and across scenarios are reported separately. Repeating the same greedy evaluation does not add independent evidence, because the simulator is deterministic. Reward weights, state boundaries, population, recovery fraction, and action costs stay fixed.
+
+The repository keeps the small research record: `results/tuning/aggregated_results.csv`, `results/tuning/hyperparameter_ranking.csv`, `results/tuning/selected_configuration.json`, and `results/tuning/experiment_metadata.json`. Per-run logs and charts stay local and are not required to read the selected configuration.
 
 ## Scientific limitations
 

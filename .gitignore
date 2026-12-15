@@ -9,4 +9,8 @@ env/
 results/*.csv
 results/*.png
 results/*.json
-results/tuning/
+results/tuning/*
+!results/tuning/aggregated_results.csv
+!results/tuning/hyperparameter_ranking.csv
+!results/tuning/selected_configuration.json
+!results/tuning/experiment_metadata.json

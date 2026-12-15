@@ -1,6 +1,6 @@
 # Dynamic Lockdown Policy Optimization under Delayed Epidemiological Information Using Q-Learning and SIR
 
-University course project. Phase 1 implements a discrete-time SIR epidemic simulation with three constant lockdown actions. Q-learning, rewards, delayed observations, and policy comparisons are not part of this phase.
+University course project. Phase 1 is a discrete-time SIR simulation with three lockdown actions. Phase 2 wraps that model in a small environment that returns a discrete state and a reward. Q-learning training, delayed observations, infection trends, baseline policies, and comparison experiments are not implemented yet.
 
 The simulation uses a population of 10,000 and a hospital with 50 beds. Hospital demand is 5% of the active infected compartment.
 
@@ -28,12 +28,16 @@ Do not read the output as a forecast or as policy advice.
 
 ```text
 Pandemic-RL/
-├── config.py              # parameters and lockdown actions
+├── config.py              # SIR parameters and lockdown actions
 ├── sir_model.py           # one-day SIR update
 ├── simulation.py          # constant-action run and CSV export
 ├── visualization.py       # SIR and hospital charts
 ├── main.py                # no-lockdown demonstration
+├── rl_config.py           # reward weights and state bins
+├── environment.py         # discrete-state epidemic environment
+├── demo_environment.py    # short environment demonstration
 ├── tests/test_sir_model.py
+├── tests/test_environment.py
 ├── results/               # generated CSV and PNG files
 ├── requirements.txt
 └── README.md
@@ -53,6 +57,7 @@ python -m pip install -r requirements.txt
 
 ```powershell
 python main.py
+python demo_environment.py
 python -m pytest
 ```
 
@@ -84,3 +89,28 @@ R = R + new_recoveries
 `N` is the total population. The lockdown action chooses `beta`. Compartment values stay as floating-point numbers. If a flow would make a compartment negative, that flow is reduced to the people actually available, and the same reduced flow is used in every equation. That keeps `S + I + R = N`.
 
 Hospital demand on a day is `0.05 * I`. Overflow is demand above 50 beds, or zero when demand is within capacity.
+
+## Reinforcement learning environment
+
+`EpidemicEnvironment` calls `SIRModel` once per day. It does not reimplement the epidemic equations. The agent-facing state is a pair of bin indices:
+
+```text
+(infected_bin, susceptible_bin)
+```
+
+The default cuts are provisional research choices, not measured thresholds.
+
+| Fraction | Interior boundaries | Bins |
+| --- | --- | --- |
+| Infected, I / N | 0.01, 0.05, 0.10, 0.15, 0.25 | 6 |
+| Susceptible, S / N | 0.20, 0.40, 0.60, 0.80 | 5 |
+
+There are 30 possible pairs. A value equal to a boundary belongs to the bin that starts at that boundary. This replaces the continuous SIR state with a coarse approximation. The number of days remaining is not part of the state, so the same pair can occur on different days.
+
+The reward after an action uses the resulting hospital overflow and that action's daily economic cost:
+
+```text
+reward = -(1.0 * hospital_overflow + 1.0 * daily_economic_cost)
+```
+
+Both weights are configurable in `RLConfig`. An episode lasts `duration_days` steps and then `step` refuses further actions until `reset`. `python demo_environment.py` walks through all three lockdown actions and then checks that a default episode ends at step 180.

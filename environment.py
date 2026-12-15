@@ -208,3 +208,11 @@ class EpidemicEnvironment:
             self.simulation_config.population,
             self.rl_config,
         )
+
+    def current_infection_fraction(self) -> float:
+        """Return the current infected share I / N without advancing time.
+
+        This is the infection level available at the moment an action is chosen.
+        It does not include hospital overflow, a future compartment, or the reward.
+        """
+        return float(self.model.infected) / float(self.simulation_config.population)

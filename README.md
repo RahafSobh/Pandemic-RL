@@ -1,6 +1,6 @@
 # Dynamic Lockdown Policy Optimization under Delayed Epidemiological Information Using Q-Learning and SIR
 
-University course project. Phase 1 is a discrete-time SIR simulation with three lockdown actions. Phase 2 wraps that model in a small environment that returns a discrete state and a reward. Phase 3 trains a tabular Q-learning agent on that environment. A staged hyperparameter search selects a development configuration without replacing those defaults. Delayed observations, infection trends, baseline policies, and comparison experiments are not implemented yet.
+University course project. Phase 1 is a discrete-time SIR simulation with three lockdown actions. Phase 2 wraps that model in a small environment that returns a discrete state and a reward. Phase 3 trains a tabular Q-learning agent on that environment. A staged hyperparameter search selects a development configuration without replacing those defaults. Fixed and threshold baselines are compared with the original and tuned Q-learning policies on the development scenarios. Delayed observations and infection trends are not implemented yet.
 
 The simulation uses a population of 10,000 and a hospital with 50 beds. Hospital demand is 5% of the active infected compartment.
 
@@ -42,11 +42,16 @@ Pandemic-RL/
 ├── evaluate_agent.py      # greedy evaluation of a trained agent
 ├── tuning_config.py       # tuning grids and fixed scenarios
 ├── hyperparameter_tuning.py
+├── policies.py             # fixed, threshold, and greedy Q-learning policies
+├── comparison_config.py    # comparison scenarios, seeds, and thresholds
+├── compare_policies.py
 ├── tests/test_sir_model.py
 ├── tests/test_environment.py
 ├── tests/test_q_learning.py
 ├── tests/test_training.py
 ├── tests/test_hyperparameter_tuning.py
+├── tests/test_policies.py
+├── tests/test_policy_comparison.py
 ├── results/               # generated CSV and PNG files
 ├── requirements.txt
 └── README.md
@@ -159,6 +164,12 @@ The search is one-factor-at-a-time around learning rate 0.10, discount factor 0.
 The selection score is the mean undiscounted greedy reward across those scenarios and seeds. No seed is discarded. Overflow days and economic cost are reported separately. Standard deviations across seeds and across scenarios are reported separately. Repeating the same greedy evaluation does not add independent evidence, because the simulator is deterministic. Reward weights, state boundaries, population, recovery fraction, and action costs stay fixed.
 
 The repository keeps the small research record: `results/tuning/aggregated_results.csv`, `results/tuning/hyperparameter_ranking.csv`, `results/tuning/selected_configuration.json`, and `results/tuning/experiment_metadata.json`. Per-run logs and charts stay local and are not required to read the selected configuration.
+
+## Baseline comparison
+
+`python compare_policies.py` compares three fixed lockdowns, one selected threshold rule, the original Q-learning configuration, and the tuned configuration. The threshold candidates are 2.5% and 5%, 3% and 7%, 5% and 8%, 5% and 10%, and 7.5% and 10%. The selected pair is the one with the highest mean undiscounted reward on the development scenarios. Each deterministic policy is evaluated once per scenario. Q-learning is trained separately for seeds 42, 123, 456, 789, and 2026, then evaluated without exploration. Held-out scenarios are not used.
+
+Tables and charts go to `results/comparison/` and do not replace earlier results. The repository keeps `aggregated_comparison.csv`, `selected_threshold.json`, and `comparison_metadata.json`. Per-run logs, saved Q-tables, and charts stay local.
 
 ## Scientific limitations
 

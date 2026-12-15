@@ -14,3 +14,7 @@ results/tuning/*
 !results/tuning/hyperparameter_ranking.csv
 !results/tuning/selected_configuration.json
 !results/tuning/experiment_metadata.json
+results/comparison/*
+!results/comparison/aggregated_comparison.csv
+!results/comparison/selected_threshold.json
+!results/comparison/comparison_metadata.json

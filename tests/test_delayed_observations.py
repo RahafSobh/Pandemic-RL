@@ -256,17 +256,29 @@ def test_incompatible_q_tables_and_metadata_are_rejected() -> None:
         assert_delay_q_table_compatible(agent, environment, {})
 
 
-def test_delay_outputs_do_not_replace_earlier_results(tmp_path) -> None:
-    q_table = RESULTS_DIR / "q_table.json"
-    selected = RESULTS_DIR / "comparison" / "selected_threshold.json"
-    q_before = q_table.read_bytes()
-    selected_before = selected.read_bytes()
+def test_delay_outputs_do_not_replace_earlier_results(tmp_path, monkeypatch) -> None:
+    # The Phase 3 table is a local training artifact, so the byte check uses an
+    # isolated fixture. The committed threshold file and the real results
+    # directory stay protected whether or not that artifact is already present.
     with pytest.raises(ValueError):
         assert_delay_output_dir(RESULTS_DIR)
     with pytest.raises(ValueError):
         assert_delay_output_dir(RESULTS_DIR / "tuning")
     with pytest.raises(ValueError):
         assert_delay_output_dir(RESULTS_DIR / "comparison")
+    preserved = tmp_path / "phase3_results"
+    (preserved / "comparison").mkdir(parents=True)
+    (preserved / "tuning").mkdir()
+    q_table = preserved / "q_table.json"
+    q_table.write_bytes(b'{"actions": [0, 1, 2], "q_table": []}\n')
+    q_before = q_table.read_bytes()
+    selected = preserved / "comparison" / "selected_threshold.json"
+    real_selected = RESULTS_DIR / "comparison" / "selected_threshold.json"
+    selected_before = real_selected.read_bytes()
+    selected.write_bytes(selected_before)
+    real_q_table = RESULTS_DIR / "q_table.json"
+    real_before = real_q_table.read_bytes() if real_q_table.exists() else None
+    monkeypatch.setattr("delayed_experiments.RESULTS_DIR", preserved)
     with pytest.raises(ValueError):
         run_delayed_experiment(tmp_path / "heldout", scenarios=("heldout_many_initial_infections",), seeds=(1,), delays=(0,), episodes=1)
     summary = run_delayed_experiment(
@@ -279,6 +291,11 @@ def test_delay_outputs_do_not_replace_earlier_results(tmp_path) -> None:
     assert summary["experiments"] == 3
     assert q_table.read_bytes() == q_before
     assert selected.read_bytes() == selected_before
+    assert real_selected.read_bytes() == selected_before
+    if real_before is None:
+        assert not real_q_table.exists()
+    else:
+        assert real_q_table.read_bytes() == real_before
     output_dir = tmp_path / "delayed"
     for name in ("experiment_results.csv", "aggregated_delayed_results.csv", "experiment_metadata.json"):
         assert (output_dir / name).exists()

@@ -139,13 +139,28 @@ def test_q_table_must_match_environment_state_boundaries() -> None:
         validate_q_table_for_environment(agent, environment)
 
 
-def test_tuning_outputs_do_not_replace_phase3_results(tmp_path) -> None:
-    original = RESULTS_DIR / "q_table.json"
-    before = original.read_bytes()
+def test_tuning_outputs_do_not_replace_phase3_results(tmp_path, monkeypatch) -> None:
+    # The Phase 3 table is a local training artifact, so the byte check uses an
+    # isolated fixture. The real results directory is still refused, and it is
+    # left unchanged whether or not that artifact is already present.
     with pytest.raises(ValueError):
         assert_tuning_output_dir(RESULTS_DIR)
+    preserved = tmp_path / "phase3_results"
+    preserved.mkdir()
+    original = preserved / "q_table.json"
+    original.write_bytes(b'{"actions": [0, 1, 2], "q_table": []}\n')
+    before = original.read_bytes()
+    real_q_table = RESULTS_DIR / "q_table.json"
+    real_before = real_q_table.read_bytes() if real_q_table.exists() else None
+    monkeypatch.setattr("hyperparameter_tuning.RESULTS_DIR", preserved)
+    with pytest.raises(ValueError):
+        assert_tuning_output_dir(preserved)
     summary = run_tuning("smoke", tmp_path / "tuning")
     assert original.read_bytes() == before
+    if real_before is None:
+        assert not real_q_table.exists()
+    else:
+        assert real_q_table.read_bytes() == real_before
     assert summary["experiments"] == 2
     output_dir = tmp_path / "tuning"
     for name in (

@@ -168,15 +168,26 @@ def test_saved_q_table_is_reused_only_for_the_same_configuration(tmp_path) -> No
     ) is None
 
 
-def test_comparison_outputs_stay_outside_earlier_results(tmp_path) -> None:
-    q_table = RESULTS_DIR / "q_table.json"
-    selected = RESULTS_DIR / "tuning" / "selected_configuration.json"
-    q_before = q_table.read_bytes()
-    selected_before = selected.read_bytes()
+def test_comparison_outputs_stay_outside_earlier_results(tmp_path, monkeypatch) -> None:
+    # The Phase 3 table is a local training artifact, so the byte check uses an
+    # isolated fixture. The committed tuning file and the real results directory
+    # stay protected whether or not that artifact is already present.
     with pytest.raises(ValueError):
         assert_comparison_output_dir(RESULTS_DIR)
     with pytest.raises(ValueError):
         assert_comparison_output_dir(RESULTS_DIR / "tuning")
+    preserved = tmp_path / "phase3_results"
+    (preserved / "tuning").mkdir(parents=True)
+    q_table = preserved / "q_table.json"
+    q_table.write_bytes(b'{"actions": [0, 1, 2], "q_table": []}\n')
+    q_before = q_table.read_bytes()
+    selected = RESULTS_DIR / "tuning" / "selected_configuration.json"
+    selected_before = selected.read_bytes()
+    real_q_table = RESULTS_DIR / "q_table.json"
+    real_before = real_q_table.read_bytes() if real_q_table.exists() else None
+    monkeypatch.setattr("compare_policies.RESULTS_DIR", preserved)
+    monkeypatch.setattr("compare_policies.PHASE3_Q_TABLE", q_table)
+    monkeypatch.setattr("compare_policies.PHASE3_METADATA", preserved / "training_metadata.json")
     summary = run_comparison(
         tmp_path / "comparison",
         scenarios=("default",),
@@ -186,6 +197,10 @@ def test_comparison_outputs_stay_outside_earlier_results(tmp_path) -> None:
     )
     assert q_table.read_bytes() == q_before
     assert selected.read_bytes() == selected_before
+    if real_before is None:
+        assert not real_q_table.exists()
+    else:
+        assert real_q_table.read_bytes() == real_before
     assert summary["experiments"] == 6
     output_dir = tmp_path / "comparison"
     for name in ("comparison_results.csv", "aggregated_comparison.csv", "selected_threshold.json", "comparison_metadata.json"):

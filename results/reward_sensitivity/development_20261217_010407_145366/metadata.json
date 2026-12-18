@@ -1,0 +1,119 @@
+{
+  "hospital_weights": [
+    0.5,
+    1.0,
+    2.0,
+    5.0
+  ],
+  "economic_weight": 1.0,
+  "delays": [
+    0,
+    5,
+    7
+  ],
+  "development_scenarios": [
+    "default",
+    "more_initial_infections",
+    "faster_transmission"
+  ],
+  "seeds": [
+    42,
+    123,
+    456,
+    789,
+    2026
+  ],
+  "episodes": 1500,
+  "training_config_reference": {
+    "episodes": 1500,
+    "learning_rate": 0.05,
+    "discount_factor": 0.9,
+    "initial_epsilon": 1.0,
+    "minimum_epsilon": 0.05,
+    "epsilon_decay": 0.998,
+    "seed": 42
+  },
+  "threshold": {
+    "lower": 0.075,
+    "upper": 0.1,
+    "policy_id": "threshold|lower=0.075|upper=0.100",
+    "mean_reward": -96.12744047575575,
+    "selection_criterion": "Threshold pairs are ranked by the mean undiscounted reward across every development scenario. Each scenario is evaluated once. No scenario is dropped. Hospital overflow and economic cost are reported separately and are not the selection score. A tie keeps the 5% / 10% reference pair when it is one of the tied pairs; otherwise the smaller thresholds win.",
+    "candidates": [
+      {
+        "lower": 0.075,
+        "upper": 0.1,
+        "is_reference": false,
+        "mean_reward": -96.12744047575575,
+        "mean_days_exceeding_capacity": 13.0,
+        "mean_total_hospital_overflow": 14.460773809089082,
+        "mean_total_economic_cost": 81.66666666666667,
+        "selected": true
+      },
+      {
+        "lower": 0.05,
+        "upper": 0.1,
+        "is_reference": true,
+        "mean_reward": -101.66899868837693,
+        "mean_days_exceeding_capacity": 11.333333333333334,
+        "mean_total_hospital_overflow": 9.668998688376925,
+        "mean_total_economic_cost": 92.0,
+        "selected": false
+      },
+      {
+        "lower": 0.05,
+        "upper": 0.08,
+        "is_reference": false,
+        "mean_reward": -114.66666666666667,
+        "mean_days_exceeding_capacity": 0.0,
+        "mean_total_hospital_overflow": 0.0,
+        "mean_total_economic_cost": 114.66666666666667,
+        "selected": false
+      },
+      {
+        "lower": 0.03,
+        "upper": 0.07,
+        "is_reference": false,
+        "mean_reward": -146.33333333333334,
+        "mean_days_exceeding_capacity": 0.0,
+        "mean_total_hospital_overflow": 0.0,
+        "mean_total_economic_cost": 146.33333333333334,
+        "selected": false
+      },
+      {
+        "lower": 0.025,
+        "upper": 0.05,
+        "is_reference": false,
+        "mean_reward": -207.66666666666666,
+        "mean_days_exceeding_capacity": 0.0,
+        "mean_total_hospital_overflow": 0.0,
+        "mean_total_economic_cost": 207.66666666666666,
+        "selected": false
+      }
+    ],
+    "development_scenarios": [
+      "default",
+      "more_initial_infections",
+      "faster_transmission"
+    ],
+    "held_out_scenarios_not_used": [
+      "heldout_many_initial_infections",
+      "heldout_slower_transmission"
+    ]
+  },
+  "trend_settings": {
+    "delay_days": 0,
+    "trend_enabled": true,
+    "trend_lookback_days": 3,
+    "trend_stability_threshold": 0.005,
+    "state_representation": "infected_bin,susceptible_bin,trend_bin",
+    "reward_timing": "immediate",
+    "insufficient_history": "The trend uses the delayed infection fraction on the observed day minus the delayed fraction lookback days earlier. If that earlier day is before day zero, the day-zero fraction is used. If the delay itself leaves only the day-zero observation, the change is zero and the trend is stable."
+  },
+  "scope": "Development only; independently retrain per weight, scenario, seed and observation condition. No held-out evaluation.",
+  "reference_reward": "-(overflow bed-days + economic cost); common weights 1,1",
+  "threshold_note": "Threshold settings stay fixed across weights; deterministic, one run per scenario and delay and weight. Not reoptimized for each objective.",
+  "reward_timing": "Immediate true post-action overflow and economic cost; observations may be delayed.",
+  "completed_runs": 396,
+  "elapsed_seconds": 53483.61014090013
+}

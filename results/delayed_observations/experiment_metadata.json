@@ -1,0 +1,145 @@
+{
+  "elapsed_seconds": 846.0554112999998,
+  "episodes": 1500,
+  "delays": [
+    0,
+    1,
+    3,
+    5,
+    7
+  ],
+  "development_scenarios": [
+    "default",
+    "more_initial_infections",
+    "faster_transmission"
+  ],
+  "held_out_scenarios_not_used": [
+    "heldout_many_initial_infections",
+    "heldout_slower_transmission"
+  ],
+  "seeds": [
+    42,
+    123,
+    456,
+    789,
+    2026
+  ],
+  "reward_timing": "The reward is calculated from the true hospital overflow and economic cost after the action. Training assumes this reward is available immediately, even when the epidemiological observation is delayed.",
+  "insufficient_history": "The trend uses the delayed infection fraction on the observed day minus the delayed fraction lookback days earlier. If that earlier day is before day zero, the day-zero fraction is used. If the delay itself leaves only the day-zero observation, the change is zero and the trend is stable.",
+  "experiment_scope": "Each Q-learning agent is trained and evaluated under one observation setting. A policy trained without delay is not reused under a new delay. Held-out scenarios are not used.",
+  "reward_weights": {
+    "hospital_overflow_penalty_weight": 1.0,
+    "economic_cost_penalty_weight": 1.0
+  },
+  "state_boundaries": {
+    "infection_boundaries": [
+      0.01,
+      0.05,
+      0.1,
+      0.15,
+      0.25
+    ],
+    "susceptible_boundaries": [
+      0.2,
+      0.4,
+      0.6,
+      0.8
+    ]
+  },
+  "trend": {
+    "lookback_days": 3,
+    "stability_threshold": 0.005,
+    "categories": [
+      "decreasing",
+      "approximately_stable",
+      "increasing"
+    ]
+  },
+  "chart_note": "The reward chart's error bars are the standard deviation across training seeds. The threshold policy is evaluated once per scenario, so it has no seed bar.",
+  "limitations": [
+    "The reward is immediate even though the epidemiological report is delayed.",
+    "The trend stability threshold is a provisional research choice.",
+    "Held-out scenarios were not used.",
+    "A trend feature does not necessarily improve the reward.",
+    "This is not the later robustness test of an unexpected delay."
+  ],
+  "q_learning_hyperparameters": {
+    "episodes": 1500,
+    "learning_rate": 0.05,
+    "discount_factor": 0.9,
+    "initial_epsilon": 1.0,
+    "minimum_epsilon": 0.05,
+    "epsilon_decay": 0.998
+  },
+  "example_training_metadata": {
+    "simulation": {
+      "population": 10000,
+      "initial_infected": 10.0,
+      "initial_recovered": 0.0,
+      "hospital_capacity": 50.0,
+      "hospitalization_rate": 0.05,
+      "gamma": 0.1,
+      "duration_days": 180
+    },
+    "actions": [
+      {
+        "action_id": 0,
+        "name": "no_lockdown",
+        "beta": 0.3,
+        "daily_economic_cost": 0.0
+      },
+      {
+        "action_id": 1,
+        "name": "partial_lockdown",
+        "beta": 0.18,
+        "daily_economic_cost": 1.0
+      },
+      {
+        "action_id": 2,
+        "name": "strict_lockdown",
+        "beta": 0.08,
+        "daily_economic_cost": 3.0
+      }
+    ],
+    "reward_weights": {
+      "hospital_overflow_penalty_weight": 1.0,
+      "economic_cost_penalty_weight": 1.0
+    },
+    "state_boundaries": {
+      "infection_boundaries": [
+        0.01,
+        0.05,
+        0.1,
+        0.15,
+        0.25
+      ],
+      "susceptible_boundaries": [
+        0.2,
+        0.4,
+        0.6,
+        0.8
+      ]
+    },
+    "hyperparameters": {
+      "episodes": 1500,
+      "learning_rate": 0.05,
+      "discount_factor": 0.9,
+      "initial_epsilon": 1.0,
+      "minimum_epsilon": 0.05,
+      "epsilon_decay": 0.998,
+      "seed": 42
+    },
+    "random_seed": 42,
+    "provisional_hyperparameters": true,
+    "observation": {
+      "delay_days": 0,
+      "trend_enabled": false,
+      "trend_lookback_days": 3,
+      "trend_stability_threshold": 0.005,
+      "state_representation": "infected_bin,susceptible_bin",
+      "reward_timing": "immediate",
+      "insufficient_history": "The trend uses the delayed infection fraction on the observed day minus the delayed fraction lookback days earlier. If that earlier day is before day zero, the day-zero fraction is used. If the delay itself leaves only the day-zero observation, the change is zero and the trend is stable."
+    },
+    "scenario_name": "default"
+  }
+}

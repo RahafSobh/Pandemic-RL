@@ -13,15 +13,20 @@ import math
 from dataclasses import dataclass
 
 from config import NO_LOCKDOWN, PARTIAL_LOCKDOWN, STRICT_LOCKDOWN, get_lockdown_action
-from environment import DiscreteState, EpidemicEnvironment
+from environment import EpidemicEnvironment
 from q_learning import QLearningAgent
 
 
 @dataclass(frozen=True)
 class PolicyObservation:
-    """Information a policy may use when choosing the current day's action."""
+    """Information a policy may use when choosing the current day's action.
 
-    discrete_state: DiscreteState
+    ``infection_fraction`` and ``discrete_state`` are whatever the environment
+    exposes at decision time. A delayed environment exposes the delayed values,
+    not the hidden current compartments.
+    """
+
+    discrete_state: tuple[int, ...]
     infection_fraction: float
 
 

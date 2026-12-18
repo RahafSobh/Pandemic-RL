@@ -368,40 +368,47 @@ def plot_labeled_scatter(
     return destination
 
 
-_SERIES_COLORS = (
-    "#1f77b4",
-    "#ff7f0e",
-    "#2ca02c",
-    "#d62728",
-    "#9467bd",
-    "#8c564b",
-)
-
-
-def plot_grouped_curves(
+def plot_delay_comparison(
     frame: pd.DataFrame,
     y_column: str,
     output_path: Path | str,
     ylabel: str,
     title: str,
-    hline: float | None = None,
-    hline_label: str | None = None,
+    error_column: str | None = None,
 ) -> Path:
-    """Save one line per ``series`` column against day."""
+    """Save one line per series showing a metric against reporting delay."""
     destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     figure, axis = plt.subplots(figsize=(10, 6))
     for index, (series, group) in enumerate(frame.groupby("series", sort=False)):
+        ordered = group.sort_values("delay")
+        values = pd.to_numeric(ordered[y_column], errors="coerce")
+        if not bool(values.notna().any()):
+            continue
+        color = _SERIES_COLORS[index % len(_SERIES_COLORS)]
         axis.plot(
-            group["day"],
-            group[y_column],
+            ordered.loc[values.notna(), "delay"],
+            values.dropna(),
+            marker="o",
             label=str(series),
-            color=_SERIES_COLORS[index % len(_SERIES_COLORS)],
+            color=color,
         )
-    if hline is not None:
-        axis.axhline(hline, linestyle="--", color="#333333", label=hline_label or f"{hline:g}")
+        if error_column is None or error_column not in ordered.columns:
+            continue
+        errors = pd.to_numeric(ordered[error_column], errors="coerce")
+        known = values.notna() & errors.notna()
+        if not bool(known.any()):
+            continue
+        axis.errorbar(
+            ordered.loc[known, "delay"],
+            values.loc[known],
+            yerr=errors.loc[known],
+            fmt="none",
+            ecolor=color,
+            capsize=3,
+        )
     axis.set_title(title)
-    axis.set_xlabel("Day")
+    axis.set_xlabel("Reporting delay (days)")
     axis.set_ylabel(ylabel)
     axis.grid(True, alpha=0.3)
     axis.legend()
@@ -410,89 +417,3 @@ def plot_grouped_curves(
     plt.close(figure)
     return destination
 
-
-def plot_named_bars(
-    labels: list[str],
-    values: list[float],
-    output_path: Path | str,
-    ylabel: str,
-    title: str,
-    errors: list[float | None] | None = None,
-) -> Path:
-    """Save one bar per policy. Error bars are drawn only where a spread is supplied."""
-    destination = Path(output_path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    figure, axis = plt.subplots(figsize=(10, 6))
-    positions = list(range(len(labels)))
-    colors = [_SERIES_COLORS[index % len(_SERIES_COLORS)] for index in positions]
-    axis.bar(positions, values, color=colors)
-    if errors is not None:
-        for position, value, error in zip(positions, values, errors):
-            if error is None:
-                continue
-            axis.errorbar(position, value, yerr=error, fmt="none", ecolor="#333333", capsize=4)
-    axis.set_xticks(positions)
-    axis.set_xticklabels(labels, rotation=20, ha="right")
-    axis.set_title(title)
-    axis.set_ylabel(ylabel)
-    axis.grid(True, axis="y", alpha=0.3)
-    figure.tight_layout()
-    figure.savefig(destination, dpi=150)
-    plt.close(figure)
-    return destination
-
-
-def plot_action_timelines(
-    frame: pd.DataFrame,
-    output_path: Path | str,
-    title: str,
-) -> Path:
-    """Save lockdown action ids over time, one step line per series."""
-    destination = Path(output_path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    figure, axis = plt.subplots(figsize=(10, 6))
-    for index, (series, group) in enumerate(frame.groupby("series", sort=False)):
-        axis.step(
-            group["day"],
-            group["action"],
-            where="mid",
-            label=str(series),
-            color=_SERIES_COLORS[index % len(_SERIES_COLORS)],
-        )
-    axis.set_yticks([NO_LOCKDOWN, PARTIAL_LOCKDOWN, STRICT_LOCKDOWN])
-    axis.set_yticklabels(["no lockdown", "partial", "strict"])
-    axis.set_title(title)
-    axis.set_xlabel("Day")
-    axis.set_ylabel("Lockdown level")
-    axis.grid(True, alpha=0.3)
-    axis.legend()
-    figure.tight_layout()
-    figure.savefig(destination, dpi=150)
-    plt.close(figure)
-    return destination
-
-
-def plot_labeled_scatter(
-    x_values: list[float],
-    y_values: list[float],
-    labels: list[str],
-    output_path: Path | str,
-    xlabel: str,
-    ylabel: str,
-    title: str,
-) -> Path:
-    """Save one labeled point per policy."""
-    destination = Path(output_path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    figure, axis = plt.subplots(figsize=(10, 6))
-    axis.scatter(x_values, y_values, color="#d62728")
-    for label, x_value, y_value in zip(labels, x_values, y_values):
-        axis.annotate(label, (x_value, y_value), textcoords="offset points", xytext=(6, 4))
-    axis.set_title(title)
-    axis.set_xlabel(xlabel)
-    axis.set_ylabel(ylabel)
-    axis.grid(True, alpha=0.3)
-    figure.tight_layout()
-    figure.savefig(destination, dpi=150)
-    plt.close(figure)
-    return destination

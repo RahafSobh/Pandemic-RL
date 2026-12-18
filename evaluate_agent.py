@@ -106,9 +106,9 @@ def validate_q_table_for_environment(
 ) -> None:
     """Reject a Q-table whose states do not match this environment's bins.
 
-    The current environment state is ``(infected_bin, susceptible_bin)``.
-    Every saved state must have that length. Each bin must lie inside the
-    range created by the environment's state boundaries.
+    The current environment state is ``(infected_bin, susceptible_bin)``, or
+    that pair plus a trend bin when the environment reports one. Every saved
+    state must have that length. Each bin must lie inside the configured range.
 
     Raises:
         ValueError: If a saved state has a different dimension or an impossible bin.
@@ -131,6 +131,12 @@ def validate_q_table_for_environment(
             raise ValueError(
                 f"Susceptible bin {state[1]} is outside the configured boundaries "
                 f"(0 through {susceptible_bins - 1})."
+            )
+        trend_bins = getattr(environment, "trend_bin_count", None)
+        if trend_bins is not None and dimension >= 3 and not 0 <= state[2] < trend_bins:
+            raise ValueError(
+                f"Trend bin {state[2]} is outside the configured categories "
+                f"(0 through {trend_bins - 1})."
             )
 
 

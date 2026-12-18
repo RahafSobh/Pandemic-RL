@@ -1,0 +1,6 @@
+{
+  "phase": "held_out",
+  "evaluations": 316,
+  "q_evaluations": 300,
+  "notes": "Delta = shifted evaluation minus same agent's matched default evaluation; negative reward delta means worse reward. Fixed policies are delay-invariant, recorded once per scenario."
+}

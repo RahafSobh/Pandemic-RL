@@ -1,0 +1,3 @@
+
+# Preserve Q-table hashes across platforms
+results/robustness/**/models/**/q_table.json -text

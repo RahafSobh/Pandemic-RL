@@ -1,0 +1,11 @@
+{
+  "trained_models_verified": 30,
+  "development_rows": 474,
+  "held_out_rows": 316,
+  "paired_rows": {
+    "development": 225,
+    "held_out": 150
+  },
+  "validation": "Model hashes, protocol, counts, metrics, aggregate means, paired differences and matched references checked.",
+  "limitations": "Descriptive comparisons only; scenarios and repeated evaluations of the same trained agents are not independent. Synthetic model, no real-world inference."
+}

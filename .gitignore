@@ -21,3 +21,5 @@ results/comparison/*
 results/delayed_observations/*
 !results/delayed_observations/aggregated_delayed_results.csv
 !results/delayed_observations/experiment_metadata.json
+
+results/robustness/smoke_*/

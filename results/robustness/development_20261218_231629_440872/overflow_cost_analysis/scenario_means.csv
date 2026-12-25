@@ -1,0 +1,13 @@
+evaluation_scenario,policy_id,policy_name,mean_days_exceeding_capacity,mean_total_hospital_overflow,mean_total_economic_cost,mean_total_reward,n_rows
+heldout_many_initial_infections,q_no_trend,Q-learning,8.106666666666667,71.37777376126262,98.58666666666667,-169.96444042792928,75
+heldout_many_initial_infections,q_trend,Q-learning + trend,13.56,161.41052992737661,85.84,-247.2505299273766,75
+heldout_many_initial_infections,threshold,Threshold,14.4,190.81801765316044,77.4,-268.2180176531604,5
+heldout_many_initial_infections,fixed_partial_lockdown,Fixed partial,29.0,244.19126861170676,180.0,-424.19126861170673,1
+heldout_many_initial_infections,fixed_strict_lockdown,Fixed strict,0.0,0.0,540.0,-540.0,1
+heldout_many_initial_infections,fixed_no_lockdown,No lockdown,35.0,2100.803996465083,0.0,-2100.803996465083,1
+heldout_slower_transmission,q_no_trend,Q-learning,1.12,5.484291364728008,86.97333333333333,-92.45762469806134,75
+heldout_slower_transmission,q_trend,Q-learning + trend,3.28,30.593235759975403,84.74666666666667,-115.33990242664207,75
+heldout_slower_transmission,threshold,Threshold,5.6,55.453220054755796,48.4,-103.8532200547558,5
+heldout_slower_transmission,fixed_partial_lockdown,Fixed partial,0.0,0.0,180.0,-180.0,1
+heldout_slower_transmission,fixed_strict_lockdown,Fixed strict,0.0,0.0,540.0,-540.0,1
+heldout_slower_transmission,fixed_no_lockdown,No lockdown,37.0,1384.9932732616091,0.0,-1384.9932732616091,1

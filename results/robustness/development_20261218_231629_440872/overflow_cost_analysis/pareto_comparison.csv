@@ -1,0 +1,7 @@
+policy_id,policy_name,mean_days_exceeding_capacity,mean_total_hospital_overflow,mean_total_economic_cost,mean_total_reward,dominated,dominated_by,nondominated
+q_no_trend,Q-learning,4.613333333333333,38.431032562995306,92.78,-131.2110325629953,False,,True
+q_trend,Q-learning + trend,8.42,96.001882843676,85.29333333333334,-181.29521617700934,False,,True
+threshold,Threshold,10.0,123.1356188539581,62.9,-186.0356188539581,False,,True
+fixed_partial_lockdown,Fixed partial,14.5,122.09563430585338,180.0,-302.09563430585337,True,q_no_trend;q_trend,False
+fixed_strict_lockdown,Fixed strict,0.0,0.0,540.0,-540.0,False,,True
+fixed_no_lockdown,No lockdown,36.0,1742.8986348633462,0.0,-1742.8986348633462,False,,True

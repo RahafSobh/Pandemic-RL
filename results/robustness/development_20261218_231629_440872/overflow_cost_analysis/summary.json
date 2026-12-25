@@ -1,0 +1,26 @@
+{
+  "held_out_rows": 316,
+  "policies": [
+    "q_no_trend",
+    "q_trend",
+    "threshold",
+    "fixed_partial_lockdown",
+    "fixed_strict_lockdown",
+    "fixed_no_lockdown"
+  ],
+  "pareto_objectives": [
+    "mean_total_hospital_overflow",
+    "mean_total_economic_cost"
+  ],
+  "dominated_policies": [
+    "fixed_partial_lockdown"
+  ],
+  "nondominated_policies": [
+    "q_no_trend",
+    "q_trend",
+    "threshold",
+    "fixed_strict_lockdown",
+    "fixed_no_lockdown"
+  ],
+  "limitations": "Descriptive held-out averages only. Evaluation rows reuse frozen agents and a deterministic simulator, so they are not independent replicates. The synthetic costs are not real-world policy advice."
+}

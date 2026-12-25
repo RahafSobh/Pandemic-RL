@@ -1,6 +1,6 @@
 # Dynamic Lockdown Policy Optimization under Delayed Epidemiological Information Using Q-Learning and SIR
 
-University course project by Rahaf, Deema and Layla. The project studies whether a tabular Q-learning agent can balance infection control and economic cost when epidemiological reports arrive late, and whether a recent infection-trend feature improves decisions under that information delay.
+University course project by Rahaf Sobh, Deema Otman, Layla Hallumi and Reem Ali. The project studies whether a tabular Q-learning agent can balance infection control and economic cost when epidemiological reports arrive late, and whether a recent infection-trend feature improves decisions under that information delay.
 
 The synthetic city has 10,000 residents and a hospital with 50 beds; demand is modeled as 5% of active infections. Each simulated day, an agent chooses no, partial or strict lockdown. Fixed and threshold-based policies are comparison baselines.
 
